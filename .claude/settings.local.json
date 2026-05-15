@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(make clean *)",
+      "Bash(make)",
+      "Bash(make test *)",
+      "Bash(ip addr *)",
+      "Bash(timeout 3 bash -c 'echo \"Test\" | nc -w 1 192.168.10.160 2105 2>&1')",
+      "Bash(echo \"nc result: $?\")",
+      "Bash(timeout 3 nc -w 1 192.168.10.160 2105)",
+      "Bash(xxd)",
+      "Bash(timeout 8 bash -c 'echo \"list\" | ./radar_monitor')",
+      "Bash(cp /home/yu/桌面/otherproject/radar_monitor/radar_map.txt /home/yu/桌面/otherproject/radar_monitor/radar_map.txt.bak)",
+      "Bash(echo \"\")",
+      "Bash(timeout 20 bash -c 'echo -e \"discover\\\\nlist\\\\nquit\"')",
+      "Bash(./radar_monitor)",
+      "Bash(timeout 3 nc -w 1 192.168.10.1 2105)",
+      "Bash(timeout 3 nc -w 1 192.168.10.2 2105)",
+      "Bash(echo \"exit code: $?\")",
+      "Bash(arp -na)",
+      "Bash(timeout 5 nc -w 2 192.168.10.1 2105)",
+      "Bash(timeout 5 nc -w 2 192.168.10.2 2105)",
+      "Bash(timeout 5 nc -w 3 192.168.10.1 2105)",
+      "Bash(timeout 5 nc -w 3 192.168.10.2 2105)",
+      "Bash(nmap -p 2105 --open 192.168.10.0/24)",
+      "Bash(timeout 1 bash -c 'echo >/dev/tcp/192.168.10.__TRACKED_VAR__/2105')",
+      "Bash(python3)",
+      "Bash(timeout 2 nc -w 1 192.168.10.1 2105)",
+      "Bash(timeout 5 nc -w 2 192.168.10.160 2105)",
+      "Bash(awk '{print $2, $8}')",
+      "Read(//proc/13588/**)",
+      "Read(//proc/13586/**)",
+      "Bash(timeout 2 nc -w 1 192.168.10.160 2105)",
+      "Bash(timeout 55 bash -c ' *)",
+      "Bash(printf '__TRACKED_VAR__\\\\r\\\\n')",
+      "Read(//proc/14162/**)",
+      "Read(//proc/14167/**)",
+      "Bash(kill 14162 14167)",
+      "Bash(kill 27118)"
+    ]
+  }
+}

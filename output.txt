@@ -1,0 +1,56 @@
+# 多雷达Linux管理程序 - 项目上下文
+
+## 需求
+构建Linux程序通过交换机与多台雷达通信。
+- 雷达初始状态: IP=192.168.10.160, TCP端口=2105, UDP OOB广播=255.255.255.255
+- 按物理插入顺序分配IP: 192.168.10.1, 192.168.10.2, ...
+- 拔出再插回: 通过序列号识别，保留原IP
+- 修改OOB目标: 255.255.255.255 → 192.168.10.233
+- 退出时恢复所有雷达初始状态
+
+## 通信协议 (来自 Logic_ETH.c)
+- 命令通道: TCP端口2105
+- 消息格式: JSON-RPC 2.0 (BASIC模式: 裸JSON + \r\n)
+- 关键方法:
+  - device/queryInfo  — 读取参数 (identity.serial, motor.frequency等)
+  - settings/set      — 修改配置 (connectivity.network.ipv4.address等)
+  - settings/get      — 读取配置
+  - settings/persist  — 保存到闪存
+  - device/reboot     — 重启雷达
+- 修改IP: settings/set → connectivity.network.ipv4.address
+- 修改OOB: settings/set → transport.oob.targetAddress
+- **不要修改 transport.oob.targetPort** (保持出厂默认)
+
+## 命令示例 (读取雷达实时转速)
+发送: {"jsonrpc":"2.0","method":"device/queryInfo","params":{"entry":"motor.frequency"},"id":1}
+返回: {"jsonrpc":"2.0","result":15.5,"id":1}
+
+## 项目结构
+radar_monitor/
+├── Makefile
+├── src/
+│   ├── main.c           # 入口、信号处理、主循环、发现线程
+│   ├── protocol.h/c     # JSON-RPC消息构建/解析 (jansson)
+│   ├── radar_conn.h/c   # TCP短连接 (connect→send→recv→close)
+│   └── radar_pool.h/c   # 雷达池管理、IP分配、序列号映射、恢复
+└── test/
+    └── test_protocol.c  # 协议单元测试
+
+## 程序工作流程
+1. 启动 → 加载radar_map.txt映射文件 → 开启发现线程
+2. 发现线程: 轮询192.168.10.160:2105 → 获取序列号/lot → 分配IP → 配置 → persist → reboot → 验证
+3. 命令: query/list/discover/restore/help/quit
+4. 退出: pool_restore_all恢复所有雷达 → 退出
+
+## 当前已知问题
+1. **网络连通性**: Linux VM可能未桥接到192.168.10.x网段，需检查 `ip addr` 和VMware网络适配器设置
+2. **雷达序列号为空**: 部分雷达未烧录序列号，程序会fallback到lot号，都为空则生成 "radar-N" 作为标识
+3. **TCP连接重试**: 雷达的TCP server一次只accept一个连接，处理完才重启监听，已添加 retry 机制(最多5次，间隔1秒)
+4. **OOB端口**: 已移除了修改transport.oob.targetPort的代码，只改IP和OOB目标地址
+
+## 编译运行
+sudo apt install libjansson-dev
+cd radar_monitor && make && make test
+./radar_monitor
+
+
